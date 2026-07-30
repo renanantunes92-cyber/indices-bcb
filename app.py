@@ -24,13 +24,31 @@ INDICE_COLORS = {
 }
 
 LOGO_PATH = Path(__file__).parent / "assets" / "logo.png"
+FAVICON_PATH = Path(__file__).parent / "assets" / "favicon.png"
 
-st.set_page_config(page_title="Índices Econômicos BR", layout="wide")
+ORG_LOGOS = {
+    "IPCA": "ibge.png",
+    "IPCA15": "ibge.png",
+    "IGPM": "fgv.png",
+    "IPCFIPE": "fipe.png",
+    "IPADI": "fgv.png",
+}
+
+st.set_page_config(
+    page_title="Índices Econômicos BR",
+    page_icon=str(FAVICON_PATH) if FAVICON_PATH.exists() else "📊",
+    layout="wide",
+)
 
 
 @st.cache_data
 def _logo_base64() -> str:
     return base64.b64encode(LOGO_PATH.read_bytes()).decode()
+
+
+@st.cache_data
+def _org_logo_base64(filename: str) -> str:
+    return base64.b64encode((Path(__file__).parent / "assets" / filename).read_bytes()).decode()
 
 
 def render_logo_header() -> None:
@@ -102,12 +120,30 @@ def render_accumulated_panel(cache: CacheData) -> None:
         delta = None
         if current is not None and previous is not None:
             delta = f"{current.value - previous.value:+.2f} p.p."
-        label = f"{format_mes_referencia(current.date)} · {cfg.label}" if current else cfg.label
-        col.metric(
-            label=label,
-            value=f"{current.value:.2f}%" if current else "sem dado",
-            delta=delta,
-        )
+        texto_label = f"{format_mes_referencia(current.date)} · {cfg.label}" if current else cfg.label
+
+        with col:
+            logo_file = ORG_LOGOS.get(key)
+            if logo_file:
+                st.markdown(
+                    f'<div style="font-size:0.8rem;color:#808495;margin-bottom:2px;">'
+                    f'<img src="data:image/png;base64,{_org_logo_base64(logo_file)}" '
+                    f'style="height:14px;vertical-align:middle;margin-right:6px;">'
+                    f'{texto_label}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.metric(
+                    label=texto_label,
+                    value=f"{current.value:.2f}%" if current else "sem dado",
+                    delta=delta,
+                    label_visibility="collapsed",
+                )
+            else:
+                st.metric(
+                    label=texto_label,
+                    value=f"{current.value:.2f}%" if current else "sem dado",
+                    delta=delta,
+                )
 
 
 def _accumulated_dataframe(cache: CacheData, months: int) -> pd.DataFrame:
