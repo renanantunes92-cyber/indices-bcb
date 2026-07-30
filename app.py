@@ -57,8 +57,9 @@ def render_logo_header() -> None:
     st.markdown(
         f"""
         <div style="background-color:#0f2a1e;padding:1rem 1.5rem;border-radius:8px;
-                    display:flex;align-items:center;margin-bottom:1rem;">
+                    display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
             <img src="data:image/png;base64,{_logo_base64()}" style="height:56px;">
+            <span style="color:#ffffff;font-size:1.6rem;font-weight:600;">Índices Econômicos Brasileiros</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -77,7 +78,6 @@ def format_mes_referencia(d: date) -> str:
 
 
 def render_header(cache: CacheData) -> None:
-    st.title("Índices Econômicos Brasileiros")
     st.caption("IPCA · IPCA-15 · IGP-M · IPC-Fipe · IPA-DI — fonte: API SGS/Banco Central do Brasil")
 
     col_status, col_button = st.columns([4, 1])
@@ -313,6 +313,9 @@ def main() -> None:
         render_comparison(cache)
     with tab_tabela:
         render_monthly_table(cache)
+
+    st.divider()
+    st.caption("Desenvolvimento: Renan Antunes")
 
 
 if __name__ == "__main__":
